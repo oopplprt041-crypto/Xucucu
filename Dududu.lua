@@ -25,6 +25,32 @@ local DefaultBrightness = Lighting.Brightness
 local DefaultClockTime = Lighting.ClockTime
 local DefaultGlobalShadows = Lighting.GlobalShadows
 
+-- ==========================================
+-- [[ ฟังก์ชันตกแต่งขั้นสูง (Premium Aesthetics) ]]
+-- ==========================================
+local function ApplyGradient(parent, color1, color2, rotation)
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, color1),
+        ColorSequenceKeypoint.new(1, color2)
+    })
+    gradient.Rotation = rotation or 45
+    gradient.Parent = parent
+    return gradient
+end
+
+-- โทนสีหลัก (Neon Cyberpunk)
+local Theme = {
+    BG = Color3.fromRGB(12, 12, 17),
+    PanelBG = Color3.fromRGB(18, 18, 24),
+    ElementBG = Color3.fromRGB(26, 26, 34),
+    TextWhite = Color3.fromRGB(240, 240, 240),
+    TextGray = Color3.fromRGB(170, 170, 180),
+    Grad1 = Color3.fromRGB(0, 255, 200), -- Cyan
+    Grad2 = Color3.fromRGB(150, 50, 255), -- Purple
+    Stroke = Color3.fromRGB(40, 40, 50)
+}
+
 local function GetPlayerList()
     local list = {}
     for _, p in pairs(Players:GetPlayers()) do
@@ -49,9 +75,14 @@ local function CreateESP(plr)
     TextLabel.Parent = Billboard
     TextLabel.BackgroundTransparency = 1
     TextLabel.Size = UDim2.new(1, 0, 1, 0)
-    TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TextLabel.TextColor3 = Theme.Grad1
     TextLabel.TextSize = 11
-    TextLabel.Font = Enum.Font.GothamBold
+    TextLabel.Font = Enum.Font.GothamBlack
+    
+    local stroke = Instance.new("TextStroke")
+    stroke.Color = Color3.fromRGB(0, 0, 0)
+    stroke.Thickness = 1
+    stroke.Parent = TextLabel
     
     ESP_Storage[plr] = Billboard
     
@@ -116,39 +147,39 @@ local function LoadUltraFlyGUI()
 
     local flyBtn = Instance.new("TextButton")
     flyBtn.Size = UDim2.new(1, 0, 1, 0)
-    flyBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+    flyBtn.BackgroundColor3 = Theme.PanelBG
     flyBtn.BorderSizePixel = 0
     flyBtn.Text = "FLY (F)" 
-    flyBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+    flyBtn.TextColor3 = Theme.Grad1
     flyBtn.Font = Enum.Font.GothamBold
     flyBtn.TextSize = 14
     flyBtn.Parent = mainFrame
-    applyStyle(flyBtn, 8, Color3.fromRGB(255, 80, 80))
+    applyStyle(flyBtn, 8, Theme.Grad1)
 
     local toggleBtn = Instance.new("TextButton")
     toggleBtn.Size = UDim2.new(0, 18, 0, 18)
     toggleBtn.Position = UDim2.new(1, 5, 0, 0)
-    toggleBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    toggleBtn.BackgroundColor3 = Theme.ElementBG
     toggleBtn.BorderSizePixel = 0
     toggleBtn.Text = "+"
-    toggleBtn.TextColor3 = Color3.new(1, 1, 1)
+    toggleBtn.TextColor3 = Theme.TextWhite
     toggleBtn.Font = Enum.Font.GothamBold
     toggleBtn.Parent = mainFrame
-    applyStyle(toggleBtn, 5, Color3.fromRGB(100, 100, 100))
+    applyStyle(toggleBtn, 5, Theme.Stroke)
 
     local speedInput = Instance.new("TextBox")
     speedInput.Size = UDim2.new(1, 0, 0, 25)
     speedInput.Position = UDim2.new(0, 0, 1, 8)
-    speedInput.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    speedInput.BackgroundColor3 = Theme.BG
     speedInput.BorderSizePixel = 0
     speedInput.Text = "50"
     speedInput.PlaceholderText = "SPEED"
-    speedInput.TextColor3 = Color3.new(1, 1, 1)
+    speedInput.TextColor3 = Theme.TextWhite
     speedInput.Font = Enum.Font.GothamSemibold
     speedInput.Visible = false
     speedInput.ClearTextOnFocus = false
     speedInput.Parent = mainFrame
-    applyStyle(speedInput, 6, Color3.fromRGB(80, 80, 80))
+    applyStyle(speedInput, 6, Theme.Stroke)
 
     local dragging, dragInput, dragStart, startPos
     local function update(input)
@@ -211,8 +242,8 @@ local function LoadUltraFlyGUI()
         if input.KeyCode == Enum.KeyCode.F then
             flying = not flying
             if flying then
-                flyBtn.TextColor3 = Color3.fromRGB(0, 255, 150)
-                flyBtn.UIStroke.Color = Color3.fromRGB(0, 255, 150)
+                flyBtn.TextColor3 = Theme.Grad1
+                flyBtn.UIStroke.Color = Theme.Grad1
                 startFly()
             else
                 flyBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
@@ -223,8 +254,8 @@ local function LoadUltraFlyGUI()
     flyBtn.MouseButton1Click:Connect(function()
         flying = not flying
         if flying then
-            flyBtn.TextColor3 = Color3.fromRGB(0, 255, 150)
-            flyBtn.UIStroke.Color = Color3.fromRGB(0, 255, 150)
+            flyBtn.TextColor3 = Theme.Grad1
+            flyBtn.UIStroke.Color = Theme.Grad1
             startFly()
         else
             flyBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
@@ -234,7 +265,7 @@ local function LoadUltraFlyGUI()
     toggleBtn.MouseButton1Click:Connect(function()
         speedInput.Visible = not speedInput.Visible
         toggleBtn.Text = speedInput.Visible and "-" or "+"
-        toggleBtn.TextColor3 = speedInput.Visible and Color3.fromRGB(255, 100, 100) or Color3.new(1,1,1)
+        toggleBtn.TextColor3 = speedInput.Visible and Color3.fromRGB(255, 100, 100) or Theme.TextWhite
     end)
     speedInput.FocusLost:Connect(function()
         local val = tonumber(speedInput.Text)
@@ -279,33 +310,33 @@ end
 local FollowScreenGui = Instance.new("ScreenGui")
 FollowScreenGui.Name = "FollowSystemGui"
 FollowScreenGui.ResetOnSpawn = false
-FollowScreenGui.Enabled = false -- ปิดไว้แต่แรก รอเปิดจากแผงหลัก
-FollowScreenGui.Parent = CoreGui -- ย้ายมาใส่ CoreGui เพื่อความปลอดภัย
+FollowScreenGui.Enabled = false
+FollowScreenGui.Parent = CoreGui
 
 local frame = Instance.new("Frame")
 frame.Size = UDim2.new(0, 320, 0, 200)
 frame.Position = UDim2.new(0.5, -160, 0.5, -100)
-frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
-frame.BackgroundTransparency = 0.1
+frame.BackgroundColor3 = Theme.BG
 frame.BorderSizePixel = 0
 frame.Active = true
 frame.Parent = FollowScreenGui
-
 MakeDraggableAndClamped(frame)
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = frame
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+local fStroke = Instance.new("UIStroke", frame)
+fStroke.Thickness = 1.5
+ApplyGradient(fStroke, Theme.Grad1, Theme.Grad2, 45)
 
 local toggleBtn = Instance.new("TextButton")
 toggleBtn.Size = UDim2.new(0, 30, 0, 30)
 toggleBtn.Position = UDim2.new(1, -35, 0, 5)
 toggleBtn.Text = "🖕"
-toggleBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
-toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.BackgroundColor3 = Theme.ElementBG
+toggleBtn.TextColor3 = Theme.TextWhite
 toggleBtn.Font = Enum.Font.GothamBold
 toggleBtn.TextSize = 20
 toggleBtn.Parent = frame
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 8)
 
 local contentFrame = Instance.new("Frame")
 contentFrame.Size = UDim2.new(1, -20, 1, -50)
@@ -327,43 +358,46 @@ listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
 listLayout.Parent = contentFrame
 
--- ปุ่ม Dropdown เลือกผู้เล่น
 local dropdownBtn = Instance.new("TextButton")
 dropdownBtn.Size = UDim2.new(0.95, 0, 0, 35)
 dropdownBtn.Text = "  เลือกผัวลิต   ▼"
 dropdownBtn.TextXAlignment = Enum.TextXAlignment.Left
-dropdownBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
-dropdownBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+dropdownBtn.BackgroundColor3 = Theme.ElementBG
+dropdownBtn.TextColor3 = Theme.TextWhite
 dropdownBtn.Font = Enum.Font.GothamBold
 dropdownBtn.TextSize = 14
 dropdownBtn.Parent = contentFrame
+Instance.new("UICorner", dropdownBtn).CornerRadius = UDim.new(0, 6)
 
 local playerListFrame = Instance.new("ScrollingFrame")
 playerListFrame.Size = UDim2.new(0.95, 0, 0, 120)
-playerListFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+playerListFrame.BackgroundColor3 = Theme.PanelBG
 playerListFrame.Visible = false
 playerListFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-playerListFrame.ScrollBarThickness = 6
+playerListFrame.ScrollBarThickness = 4
+playerListFrame.ScrollBarImageColor3 = Theme.Grad1
 playerListFrame.Parent = contentFrame
+Instance.new("UICorner", playerListFrame).CornerRadius = UDim.new(0, 6)
 
 local posMode = "behind"
 
--- ปุ่ม Dropdown เลือกตำแหน่ง
 local modeDropdown = Instance.new("TextButton")
 modeDropdown.Size = UDim2.new(0.95, 0, 0, 35)
 modeDropdown.Text = "  ตอนนี้ ข้างหลังเอาวาน👉👌   ▼"
 modeDropdown.TextXAlignment = Enum.TextXAlignment.Left
-modeDropdown.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
-modeDropdown.TextColor3 = Color3.fromRGB(255, 255, 255)
+modeDropdown.BackgroundColor3 = Theme.ElementBG
+modeDropdown.TextColor3 = Theme.TextWhite
 modeDropdown.Font = Enum.Font.GothamBold
 modeDropdown.TextSize = 14
 modeDropdown.Parent = contentFrame
+Instance.new("UICorner", modeDropdown).CornerRadius = UDim.new(0, 6)
 
 local modeListFrame = Instance.new("Frame")
-modeListFrame.Size = UDim2.new(0.95, 0, 0, 70)
-modeListFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+modeListFrame.Size = UDim2.new(0.95, 0, 0, 100)
+modeListFrame.BackgroundColor3 = Theme.PanelBG
 modeListFrame.Visible = false
 modeListFrame.Parent = contentFrame
+Instance.new("UICorner", modeListFrame).CornerRadius = UDim.new(0, 6)
 
 local listLayout2 = Instance.new("UIListLayout")
 listLayout2.Parent = modeListFrame
@@ -372,11 +406,12 @@ listLayout2.SortOrder = Enum.SortOrder.LayoutOrder
 local function createModeButton(name, label)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 30)
-    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    btn.Text = label
+    btn.BackgroundColor3 = Theme.PanelBG
+    btn.TextColor3 = Theme.TextWhite
+    btn.Text = "  " .. label
+    btn.TextXAlignment = Enum.TextXAlignment.Left
     btn.Font = Enum.Font.GothamBold
-    btn.TextSize = 14
+    btn.TextSize = 13
     btn.Parent = modeListFrame
     btn.MouseButton1Click:Connect(function()
         posMode = name
@@ -400,11 +435,15 @@ uiList.SortOrder = Enum.SortOrder.LayoutOrder
 local quickPanelBtn = Instance.new("TextButton")
 quickPanelBtn.Size = UDim2.new(0.95, 0, 0, 35)
 quickPanelBtn.Text = "เปิดทางลัดของวานลิต"
-quickPanelBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 120)
-quickPanelBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-quickPanelBtn.Font = Enum.Font.GothamBold
-quickPanelBtn.TextSize = 16
+quickPanelBtn.BackgroundColor3 = Theme.ElementBG
+quickPanelBtn.TextColor3 = Theme.TextWhite
+quickPanelBtn.Font = Enum.Font.GothamBlack
+quickPanelBtn.TextSize = 14
 quickPanelBtn.Parent = contentFrame
+Instance.new("UICorner", quickPanelBtn).CornerRadius = UDim.new(0, 6)
+local qpStroke = Instance.new("UIStroke", quickPanelBtn)
+qpStroke.Thickness = 1.5
+ApplyGradient(qpStroke, Theme.Grad1, Theme.Grad2)
 
 local following = false
 local followTarget = nil
@@ -447,9 +486,7 @@ local function stopFollow()
     if heartbeatConn then heartbeatConn:Disconnect() end
     local humanoid = localPlayer.Character and localPlayer.Character:FindFirstChildOfClass("Humanoid")
     if humanoid then
-        for _, track in pairs(humanoid:GetPlayingAnimationTracks()) do
-            track:Stop()
-        end
+        for _, track in pairs(humanoid:GetPlayingAnimationTracks()) do track:Stop() end
     end
 end
 
@@ -461,11 +498,12 @@ local function updatePlayerList()
         if player ~= localPlayer then
             local btn = Instance.new("TextButton")
             btn.Size = UDim2.new(1, 0, 0, 30)
-            btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            btn.BackgroundColor3 = Theme.PanelBG
+            btn.TextColor3 = Theme.TextGray
             btn.TextWrapped = true
             btn.Text = "  " .. player.DisplayName .. " (@" .. player.Name .. ")"
             btn.TextXAlignment = Enum.TextXAlignment.Left
+            btn.Font = Enum.Font.Gotham
             btn.Parent = playerListFrame
             btn.MouseButton1Click:Connect(function()
                 selectedPlayer = player
@@ -500,42 +538,48 @@ Players.PlayerRemoving:Connect(updatePlayerList)
 updatePlayerList()
 
 local quickFrame = Instance.new("Frame")
-quickFrame.Size = UDim2.new(0, 90, 0, 60)
-quickFrame.Position = UDim2.new(1, -100, 0.5, -30)
-quickFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+quickFrame.Size = UDim2.new(0, 110, 0, 70)
+quickFrame.Position = UDim2.new(1, -120, 0.5, -30)
+quickFrame.BackgroundColor3 = Theme.BG
 quickFrame.Visible = false
 quickFrame.Active = true
 quickFrame.Parent = FollowScreenGui
-
 MakeDraggableAndClamped(quickFrame)
 
-local quickCorner = Instance.new("UICorner")
-quickCorner.CornerRadius = UDim.new(0, 8)
-quickCorner.Parent = quickFrame
+Instance.new("UICorner", quickFrame).CornerRadius = UDim.new(0, 8)
+local qfStroke = Instance.new("UIStroke", quickFrame)
+qfStroke.Thickness = 1.5
+ApplyGradient(qfStroke, Theme.Grad2, Theme.Grad1, 90)
 
 local qFollow = Instance.new("TextButton")
-qFollow.Size = UDim2.new(1, -8, 0, 22)
-qFollow.Position = UDim2.new(0, 4, 0, 4)
+qFollow.Size = UDim2.new(1, -10, 0, 25)
+qFollow.Position = UDim2.new(0, 5, 0, 5)
 qFollow.Text = "ติดวานมัน🖕"
-qFollow.BackgroundColor3 = Color3.fromRGB(0, 140, 0)
-qFollow.TextColor3 = Color3.fromRGB(255,255,255)
-qFollow.Font = Enum.Font.GothamBold
+qFollow.BackgroundColor3 = Theme.ElementBG
+qFollow.TextColor3 = Theme.TextWhite
+qFollow.Font = Enum.Font.GothamBlack
 qFollow.TextSize = 12
 qFollow.Parent = quickFrame
+Instance.new("UICorner", qFollow).CornerRadius = UDim.new(0, 6)
+local qFollowStroke = Instance.new("UIStroke", qFollow)
+qFollowStroke.Thickness = 1.5
+ApplyGradient(qFollowStroke, Color3.fromRGB(0, 255, 100), Color3.fromRGB(0, 150, 50))
 
 local qCancel = Instance.new("TextButton")
-qCancel.Size = UDim2.new(1, -8, 0, 22)
-qCancel.Position = UDim2.new(0, 4, 0, 32)
+qCancel.Size = UDim2.new(1, -10, 0, 25)
+qCancel.Position = UDim2.new(0, 5, 0, 35)
 qCancel.Text = "ยกเลิกติดวานมัน🖕"
-qCancel.BackgroundColor3 = Color3.fromRGB(160,0,0)
-qCancel.TextColor3 = Color3.fromRGB(255,255,255)
-qCancel.Font = Enum.Font.GothamBold
+qCancel.BackgroundColor3 = Theme.ElementBG
+qCancel.TextColor3 = Theme.TextWhite
+qCancel.Font = Enum.Font.GothamBlack
 qCancel.TextSize = 12
 qCancel.Parent = quickFrame
+Instance.new("UICorner", qCancel).CornerRadius = UDim.new(0, 6)
+local qCancelStroke = Instance.new("UIStroke", qCancel)
+qCancelStroke.Thickness = 1.5
+ApplyGradient(qCancelStroke, Color3.fromRGB(255, 50, 50), Color3.fromRGB(150, 0, 0))
 
-quickPanelBtn.MouseButton1Click:Connect(function()
-    quickFrame.Visible = not quickFrame.Visible
-end)
+quickPanelBtn.MouseButton1Click:Connect(function() quickFrame.Visible = not quickFrame.Visible end)
 qFollow.MouseButton1Click:Connect(function() if selectedPlayer then startFollow(selectedPlayer) end end)
 qCancel.MouseButton1Click:Connect(function() stopFollow() end)
 
@@ -546,94 +590,89 @@ qCancel.MouseButton1Click:Connect(function() stopFollow() end)
 local TeleportScreenGui = Instance.new("ScreenGui")
 TeleportScreenGui.Name = "TeleportSystem"
 TeleportScreenGui.ResetOnSpawn = false
-TeleportScreenGui.Enabled = false -- ปิดไว้แต่แรก รอเปิดจากแผงหลัก
+TeleportScreenGui.Enabled = false 
 TeleportScreenGui.Parent = CoreGui
 
 local TPMainFrame = Instance.new("Frame")
-local TPTitleLabel = Instance.new("TextLabel")
-local SaveBtn = Instance.new("TextButton")
-local ListBtn = Instance.new("TextButton")
-local ListFrame = Instance.new("Frame")
-local ScrollFrame = Instance.new("ScrollingFrame")
-local UIListLayout = Instance.new("UIListLayout")
-local MinimizeBtn = Instance.new("TextButton") 
-
-local function Modernize(obj, radius, strokeColor)
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = radius or UDim.new(0, 8)
-    corner.Parent = obj
-    if strokeColor then
-        local stroke = Instance.new("UIStroke")
-        stroke.Color = strokeColor
-        stroke.Thickness = 1.5
-        stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        stroke.Parent = obj
-    end
-end
-
 TPMainFrame.Name = "MainFrame"
 TPMainFrame.Parent = TeleportScreenGui
-TPMainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+TPMainFrame.BackgroundColor3 = Theme.BG
 TPMainFrame.Position = UDim2.new(0.1, 0, 0.1, 0)
 TPMainFrame.Size = UDim2.new(0, 200, 0, 150)
 TPMainFrame.Active = true
 TPMainFrame.ClipsDescendants = true 
-Modernize(TPMainFrame, UDim.new(0, 10), Color3.fromRGB(60, 60, 60))
-
 MakeDraggableAndClamped(TPMainFrame)
+Instance.new("UICorner", TPMainFrame).CornerRadius = UDim.new(0, 10)
+local tpMainStroke = Instance.new("UIStroke", TPMainFrame)
+tpMainStroke.Thickness = 1.5
+ApplyGradient(tpMainStroke, Theme.Grad1, Theme.Grad2)
 
+local TPTitleLabel = Instance.new("TextLabel")
 TPTitleLabel.Name = "Title"
 TPTitleLabel.Parent = TPMainFrame
 TPTitleLabel.Size = UDim2.new(1, 0, 0, 35)
 TPTitleLabel.Text = "TP MANAGER"
-TPTitleLabel.Font = Enum.Font.GothamBold
-TPTitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-TPTitleLabel.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-Modernize(TPTitleLabel, UDim.new(0, 10))
+TPTitleLabel.Font = Enum.Font.GothamBlack
+TPTitleLabel.TextColor3 = Theme.TextWhite
+TPTitleLabel.BackgroundTransparency = 1
+Instance.new("UICorner", TPTitleLabel).CornerRadius = UDim.new(0, 10)
 
+local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Name = "MinimizeBtn"
 MinimizeBtn.Parent = TPMainFrame
 MinimizeBtn.Size = UDim2.new(0, 25, 0, 25)
 MinimizeBtn.Position = UDim2.new(1, -30, 0, 5)
 MinimizeBtn.Text = "-"
-MinimizeBtn.Font = Enum.Font.GothamBold
+MinimizeBtn.Font = Enum.Font.GothamBlack
 MinimizeBtn.TextSize = 20
-MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+MinimizeBtn.TextColor3 = Theme.TextWhite
+MinimizeBtn.BackgroundColor3 = Theme.ElementBG
 MinimizeBtn.ZIndex = 2
-Modernize(MinimizeBtn, UDim.new(0, 5))
+Instance.new("UICorner", MinimizeBtn).CornerRadius = UDim.new(0, 5)
 
+local SaveBtn = Instance.new("TextButton")
 SaveBtn.Name = "SaveBtn"
 SaveBtn.Parent = TPMainFrame
 SaveBtn.Position = UDim2.new(0.1, 0, 0.35, 0)
-SaveBtn.Size = UDim2.new(0.8, 0, 0, 30)
+SaveBtn.Size = UDim2.new(0.8, 0, 0, 35)
 SaveBtn.Text = "SAVE POSITION"
-SaveBtn.Font = Enum.Font.GothamMedium
-SaveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SaveBtn.BackgroundColor3 = Color3.fromRGB(46, 204, 113)
-Modernize(SaveBtn, UDim.new(0, 6))
+SaveBtn.Font = Enum.Font.GothamBlack
+SaveBtn.TextColor3 = Theme.TextWhite
+SaveBtn.BackgroundColor3 = Theme.ElementBG
+Instance.new("UICorner", SaveBtn).CornerRadius = UDim.new(0, 6)
+local svStroke = Instance.new("UIStroke", SaveBtn)
+svStroke.Thickness = 1.5
+ApplyGradient(svStroke, Color3.fromRGB(0, 255, 100), Color3.fromRGB(0, 150, 50))
 
+local ListBtn = Instance.new("TextButton")
 ListBtn.Name = "ListBtn"
 ListBtn.Parent = TPMainFrame
 ListBtn.Position = UDim2.new(0.1, 0, 0.65, 0)
-ListBtn.Size = UDim2.new(0.8, 0, 0, 30)
+ListBtn.Size = UDim2.new(0.8, 0, 0, 35)
 ListBtn.Text = "OPEN LIST"
-ListBtn.Font = Enum.Font.GothamMedium
-ListBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ListBtn.BackgroundColor3 = Color3.fromRGB(52, 152, 219)
-Modernize(ListBtn, UDim.new(0, 6))
+ListBtn.Font = Enum.Font.GothamBlack
+ListBtn.TextColor3 = Theme.TextWhite
+ListBtn.BackgroundColor3 = Theme.ElementBG
+Instance.new("UICorner", ListBtn).CornerRadius = UDim.new(0, 6)
+local lbStroke = Instance.new("UIStroke", ListBtn)
+lbStroke.Thickness = 1.5
+ApplyGradient(lbStroke, Theme.Grad1, Theme.Grad2)
 
+local ListFrame = Instance.new("Frame")
 ListFrame.Name = "ListFrame"
 ListFrame.Parent = TeleportScreenGui
-ListFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ListFrame.BackgroundColor3 = Theme.BG
 ListFrame.Position = UDim2.new(0.3, 0, 0.1, 0)
 ListFrame.Size = UDim2.new(0, 300, 0, 400)
 ListFrame.Visible = false
 ListFrame.Active = true
-Modernize(ListFrame, UDim.new(0, 10), Color3.fromRGB(80, 80, 80))
-
 MakeDraggableAndClamped(ListFrame)
+Instance.new("UICorner", ListFrame).CornerRadius = UDim.new(0, 10)
+local lfStroke = Instance.new("UIStroke", ListFrame)
+lfStroke.Thickness = 1.5
+ApplyGradient(lfStroke, Theme.Grad2, Theme.Grad1)
 
+local ScrollFrame = Instance.new("ScrollingFrame")
 ScrollFrame.Name = "ScrollFrame"
 ScrollFrame.Parent = ListFrame
 ScrollFrame.Size = UDim2.new(1, -15, 1, -50)
@@ -641,8 +680,9 @@ ScrollFrame.Position = UDim2.new(0, 7, 0, 40)
 ScrollFrame.BackgroundTransparency = 1
 ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
 ScrollFrame.ScrollBarThickness = 4
-ScrollFrame.ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255)
+ScrollFrame.ScrollBarImageColor3 = Theme.Grad1
 
+local UIListLayout = Instance.new("UIListLayout")
 UIListLayout.Parent = ScrollFrame
 UIListLayout.Padding = UDim.new(0, 8)
 
@@ -668,15 +708,15 @@ local MAX_LOCS = 20000
 local function createEntry(pos, index)
     local EntryFrame = Instance.new("Frame")
     EntryFrame.Size = UDim2.new(1, -10, 0, 50)
-    EntryFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    EntryFrame.BackgroundColor3 = Theme.ElementBG
     EntryFrame.Parent = ScrollFrame
-    Modernize(EntryFrame, UDim.new(0, 6))
+    Instance.new("UICorner", EntryFrame).CornerRadius = UDim.new(0, 6)
 
     local PosLabel = Instance.new("TextLabel")
     PosLabel.Size = UDim2.new(0.6, 0, 1, 0)
     PosLabel.Position = UDim2.new(0.02, 0, 0, 0)
     PosLabel.Text = string.format("ID: %d\n%.1f, %.1f, %.1f", index, pos.X, pos.Y, pos.Z)
-    PosLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+    PosLabel.TextColor3 = Theme.TextGray
     PosLabel.Font = Enum.Font.Code
     PosLabel.TextXAlignment = Enum.TextXAlignment.Left
     PosLabel.BackgroundTransparency = 1
@@ -686,38 +726,31 @@ local function createEntry(pos, index)
     GoBtn.Size = UDim2.new(0.15, 0, 0.7, 0)
     GoBtn.Position = UDim2.new(0.65, 0, 0.15, 0)
     GoBtn.Text = "TP"
-    GoBtn.Font = Enum.Font.GothamBold
-    GoBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    GoBtn.BackgroundColor3 = Color3.fromRGB(39, 174, 96)
+    GoBtn.Font = Enum.Font.GothamBlack
+    GoBtn.TextColor3 = Theme.TextWhite
+    GoBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 80)
     GoBtn.Parent = EntryFrame
-    Modernize(GoBtn, UDim.new(0, 4))
+    Instance.new("UICorner", GoBtn).CornerRadius = UDim.new(0, 4)
 
     local DelBtn = Instance.new("TextButton")
     DelBtn.Size = UDim2.new(0.15, 0, 0.7, 0)
     DelBtn.Position = UDim2.new(0.82, 0, 0.15, 0)
     DelBtn.Text = "X"
-    DelBtn.Font = Enum.Font.GothamBold
-    DelBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    DelBtn.BackgroundColor3 = Color3.fromRGB(192, 57, 43)
+    DelBtn.Font = Enum.Font.GothamBlack
+    DelBtn.TextColor3 = Theme.TextWhite
+    DelBtn.BackgroundColor3 = Color3.fromRGB(190, 50, 50)
     DelBtn.Parent = EntryFrame
-    Modernize(DelBtn, UDim.new(0, 4))
+    Instance.new("UICorner", DelBtn).CornerRadius = UDim.new(0, 4)
 
-    GoBtn.MouseButton1Click:Connect(function()
-        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(pos)
-    end)
-    DelBtn.MouseButton1Click:Connect(function()
-        table.remove(savedLocations, index)
-        refreshList()
-    end)
+    GoBtn.MouseButton1Click:Connect(function() game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(pos) end)
+    DelBtn.MouseButton1Click:Connect(function() table.remove(savedLocations, index) refreshList() end)
 end
 
 function refreshList()
     for _, child in pairs(ScrollFrame:GetChildren()) do
         if child:IsA("Frame") then child:Destroy() end
     end
-    for i, pos in ipairs(savedLocations) do
-        createEntry(pos, i)
-    end
+    for i, pos in ipairs(savedLocations) do createEntry(pos, i) end
     ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, #savedLocations * 58)
 end
 
@@ -729,9 +762,7 @@ SaveBtn.MouseButton1Click:Connect(function()
     end
 end)
 
-ListBtn.MouseButton1Click:Connect(function()
-    ListFrame.Visible = not ListFrame.Visible
-end)
+ListBtn.MouseButton1Click:Connect(function() ListFrame.Visible = not ListFrame.Visible end)
 
 
 -- ==========================================
@@ -749,49 +780,64 @@ MasterScreenGui.ResetOnSpawn = false
 MasterScreenGui.DisplayOrder = 2147483647
 MasterScreenGui.Parent = CoreGui
 
+-- ฟังก์ชันสร้าง Animation ขยายปุ่มตอนกด
+local function AddPressAnimation(btn)
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.PanelBG}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.ElementBG}):Play()
+        TweenService:Create(btn.UIScale or Instance.new("UIScale", btn), TweenInfo.new(0.1), {Scale = 1}):Play()
+    end)
+    btn.MouseButton1Down:Connect(function()
+        local scale = btn:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", btn)
+        TweenService:Create(scale, TweenInfo.new(0.1), {Scale = 0.95}):Play()
+    end)
+    btn.MouseButton1Up:Connect(function()
+        local scale = btn:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", btn)
+        TweenService:Create(scale, TweenInfo.new(0.1), {Scale = 1}):Play()
+    end)
+end
+
 function CustomUI:Window(options)
     local title = options.Title or "UI"
-    local size = options.Size or UDim2.new(0, 520, 0, 420)
+    local size = options.Size or UDim2.new(0, 560, 0, 440)
     
     local MainFrame = Instance.new("Frame")
     MainFrame.Size = size
     MainFrame.Position = UDim2.new(0.5, -size.X.Offset/2, 0.5, -size.Y.Offset/2)
-    MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 18) 
+    MainFrame.BackgroundColor3 = Theme.BG
     MainFrame.BorderSizePixel = 0
     MainFrame.ClipsDescendants = true 
     MainFrame.Parent = MasterScreenGui
     
-    local MainCorner = Instance.new("UICorner")
-    MainCorner.CornerRadius = UDim.new(0, 10)
-    MainCorner.Parent = MainFrame
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
 
+    -- เส้นขอบแบบไล่สีล้ำๆ
     local MainStroke = Instance.new("UIStroke")
-    MainStroke.Color = Color3.fromRGB(0, 200, 100)
-    MainStroke.Thickness = 1.5
-    MainStroke.Transparency = 0.3
+    MainStroke.Thickness = 2
+    MainStroke.Transparency = 0.1
     MainStroke.Parent = MainFrame
+    ApplyGradient(MainStroke, Theme.Grad1, Theme.Grad2)
 
     MakeDraggableAndClamped(MainFrame)
 
     local FloatingBtn = Instance.new("TextButton")
-    FloatingBtn.Size = UDim2.new(0, 50, 0, 50)
-    FloatingBtn.Position = UDim2.new(1, -70, 0, 20)
-    FloatingBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+    FloatingBtn.Size = UDim2.new(0, 55, 0, 55)
+    FloatingBtn.Position = UDim2.new(1, -75, 0, 20)
+    FloatingBtn.BackgroundColor3 = Theme.BG
     FloatingBtn.Text = "B" 
-    FloatingBtn.TextColor3 = Color3.fromRGB(0, 255, 130)
+    FloatingBtn.TextColor3 = Theme.TextWhite
     FloatingBtn.Font = Enum.Font.GothamBlack
-    FloatingBtn.TextSize = 26
+    FloatingBtn.TextSize = 28
     FloatingBtn.Parent = MasterScreenGui
 
-    local FloatCorner = Instance.new("UICorner")
-    FloatCorner.CornerRadius = UDim.new(1, 0)
-    FloatCorner.Parent = FloatingBtn
-
+    Instance.new("UICorner", FloatingBtn).CornerRadius = UDim.new(1, 0)
     local FloatStroke = Instance.new("UIStroke")
-    FloatStroke.Color = Color3.fromRGB(0, 255, 130)
-    FloatStroke.Thickness = 2.5
-    FloatStroke.Transparency = 0.1
+    FloatStroke.Thickness = 3
     FloatStroke.Parent = FloatingBtn
+    ApplyGradient(FloatStroke, Theme.Grad1, Theme.Grad2)
+    ApplyGradient(FloatingBtn, Theme.Grad2, Theme.Grad1) -- ทำให้ตัวหนังสือ B ไล่สีด้วย
 
     MakeDraggableAndClamped(FloatingBtn)
 
@@ -800,56 +846,51 @@ function CustomUI:Window(options)
         isPanelOpen = not isPanelOpen
         if isPanelOpen then
             MainFrame.Visible = true
-            TweenService:Create(MainFrame, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = size}):Play()
-            TweenService:Create(FloatStroke, TweenInfo.new(0.3), {Color = Color3.fromRGB(0, 255, 130)}):Play()
+            TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = size}):Play()
         else
-            local tween = TweenService:Create(MainFrame, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)})
+            local tween = TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)})
             tween:Play()
-            TweenService:Create(FloatStroke, TweenInfo.new(0.3), {Color = Color3.fromRGB(150, 150, 150)}):Play()
-            tween.Completed:Connect(function()
-                if not isPanelOpen then MainFrame.Visible = false end
-            end)
+            tween.Completed:Connect(function() if not isPanelOpen then MainFrame.Visible = false end end)
         end
     end
     FloatingBtn.MouseButton1Click:Connect(TogglePanel)
 
     local TopBar = Instance.new("Frame")
-    TopBar.Size = UDim2.new(1, 0, 0, 40)
-    TopBar.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-    TopBar.BorderSizePixel = 0
+    TopBar.Size = UDim2.new(1, 0, 0, 45)
+    TopBar.BackgroundTransparency = 1
     TopBar.Parent = MainFrame
     
     local TopBarLine = Instance.new("Frame")
-    TopBarLine.Size = UDim2.new(1, 0, 0, 1)
-    TopBarLine.Position = UDim2.new(0, 0, 1, -1)
-    TopBarLine.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    TopBarLine.Size = UDim2.new(1, 0, 0, 2)
+    TopBarLine.Position = UDim2.new(0, 0, 1, -2)
     TopBarLine.BorderSizePixel = 0
     TopBarLine.Parent = TopBar
+    ApplyGradient(TopBarLine, Theme.Grad1, Theme.Grad2)
 
     local TitleLabel = Instance.new("TextLabel")
     TitleLabel.Size = UDim2.new(1, -50, 1, 0)
-    TitleLabel.Position = UDim2.new(0, 15, 0, 0)
+    TitleLabel.Position = UDim2.new(0, 20, 0, 0)
     TitleLabel.BackgroundTransparency = 1
     TitleLabel.Text = title
-    TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TitleLabel.TextColor3 = Theme.TextWhite
     TitleLabel.Font = Enum.Font.GothamBlack
-    TitleLabel.TextSize = 15
+    TitleLabel.TextSize = 16
     TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
     TitleLabel.Parent = TopBar
 
     local MinimizeBtn = Instance.new("TextButton")
     MinimizeBtn.Size = UDim2.new(0, 30, 0, 30)
-    MinimizeBtn.Position = UDim2.new(1, -35, 0, 5)
+    MinimizeBtn.Position = UDim2.new(1, -40, 0, 7)
     MinimizeBtn.BackgroundTransparency = 1
     MinimizeBtn.Text = "-"
-    MinimizeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    MinimizeBtn.TextColor3 = Theme.TextGray
     MinimizeBtn.Font = Enum.Font.GothamBlack
-    MinimizeBtn.TextSize = 24
+    MinimizeBtn.TextSize = 26
     MinimizeBtn.Parent = TopBar
 
     MinimizeBtn.MouseButton1Click:Connect(function() if isPanelOpen then TogglePanel() end end)
-    MinimizeBtn.MouseEnter:Connect(function() TweenService:Create(MinimizeBtn, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(255, 255, 255)}):Play() end)
-    MinimizeBtn.MouseLeave:Connect(function() TweenService:Create(MinimizeBtn, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(200, 200, 200)}):Play() end)
+    MinimizeBtn.MouseEnter:Connect(function() TweenService:Create(MinimizeBtn, TweenInfo.new(0.2), {TextColor3 = Theme.Grad1}):Play() end)
+    MinimizeBtn.MouseLeave:Connect(function() TweenService:Create(MinimizeBtn, TweenInfo.new(0.2), {TextColor3 = Theme.TextGray}):Play() end)
 
     if options.Config and options.Config.Keybind then
         UserInputService.InputBegan:Connect(function(input, gp)
@@ -860,26 +901,26 @@ function CustomUI:Window(options)
     end
 
     local TabContainer = Instance.new("Frame")
-    TabContainer.Size = UDim2.new(0, 130, 1, -40)
-    TabContainer.Position = UDim2.new(0, 0, 0, 40)
-    TabContainer.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+    TabContainer.Size = UDim2.new(0, 140, 1, -45)
+    TabContainer.Position = UDim2.new(0, 0, 0, 45)
+    TabContainer.BackgroundColor3 = Theme.PanelBG
     TabContainer.BorderSizePixel = 0
     TabContainer.Parent = MainFrame
     
     local TabListLayout = Instance.new("UIListLayout")
     TabListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    TabListLayout.Padding = UDim.new(0, 6)
+    TabListLayout.Padding = UDim.new(0, 8)
     TabListLayout.Parent = TabContainer
 
     local TabPadding = Instance.new("UIPadding")
-    TabPadding.PaddingTop = UDim.new(0, 12)
-    TabPadding.PaddingLeft = UDim.new(0, 8)
-    TabPadding.PaddingRight = UDim.new(0, 8)
+    TabPadding.PaddingTop = UDim.new(0, 15)
+    TabPadding.PaddingLeft = UDim.new(0, 10)
+    TabPadding.PaddingRight = UDim.new(0, 10)
     TabPadding.Parent = TabContainer
 
     local ContentContainer = Instance.new("Frame")
-    ContentContainer.Size = UDim2.new(1, -130, 1, -40)
-    ContentContainer.Position = UDim2.new(0, 130, 0, 40)
+    ContentContainer.Size = UDim2.new(1, -140, 1, -45)
+    ContentContainer.Position = UDim2.new(0, 140, 0, 45)
     ContentContainer.BackgroundTransparency = 1
     ContentContainer.Parent = MainFrame
 
@@ -895,26 +936,30 @@ function CustomUI:Window(options)
         local tabTitle = tabOptions.Title or "Tab"
         
         local TabBtn = Instance.new("TextButton")
-        TabBtn.Size = UDim2.new(1, 0, 0, 32)
-        TabBtn.BackgroundColor3 = self.FirstTab and Color3.fromRGB(0, 200, 100) or Color3.fromRGB(30, 30, 35)
+        TabBtn.Size = UDim2.new(1, 0, 0, 36)
+        TabBtn.BackgroundColor3 = self.FirstTab and Color3.fromRGB(255,255,255) or Theme.ElementBG
         TabBtn.Text = tabTitle
-        TabBtn.TextColor3 = self.FirstTab and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(200, 200, 200)
-        TabBtn.Font = Enum.Font.GothamBold
+        TabBtn.TextColor3 = self.FirstTab and Theme.BG or Theme.TextGray
+        TabBtn.Font = Enum.Font.GothamBlack
         TabBtn.TextSize = 13
         TabBtn.Parent = self.TabContainer
-        Instance.new("UICorner", TabBtn).CornerRadius = UDim.new(0, 6)
+        Instance.new("UICorner", TabBtn).CornerRadius = UDim.new(0, 8)
+
+        if self.FirstTab then
+            ApplyGradient(TabBtn, Theme.Grad1, Theme.Grad2)
+        end
 
         local ScrollContent = Instance.new("ScrollingFrame")
         ScrollContent.Size = UDim2.new(1, 0, 1, 0)
         ScrollContent.BackgroundTransparency = 1
-        ScrollContent.ScrollBarThickness = 3
-        ScrollContent.ScrollBarImageColor3 = Color3.fromRGB(0, 200, 100)
+        ScrollContent.ScrollBarThickness = 2
+        ScrollContent.ScrollBarImageColor3 = Theme.Grad1
         ScrollContent.Visible = self.FirstTab
         ScrollContent.Parent = self.ContentContainer
         
         local ScrollLayout = Instance.new("UIListLayout")
         ScrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
-        ScrollLayout.Padding = UDim.new(0, 10)
+        ScrollLayout.Padding = UDim.new(0, 12)
         ScrollLayout.Parent = ScrollContent
         
         local ScrollPadding = Instance.new("UIPadding")
@@ -928,16 +973,14 @@ function CustomUI:Window(options)
 
         TabBtn.MouseButton1Click:Connect(function()
             for _, t in pairs(self.Tabs) do
-                TweenService:Create(t.Btn, TweenInfo.new(0.2), {
-                    BackgroundColor3 = Color3.fromRGB(30, 30, 35),
-                    TextColor3 = Color3.fromRGB(200, 200, 200)
-                }):Play()
+                TweenService:Create(t.Btn, TweenInfo.new(0.3), {TextColor3 = Theme.TextGray}):Play()
+                t.Btn.BackgroundColor3 = Theme.ElementBG
+                if t.Btn:FindFirstChildOfClass("UIGradient") then t.Btn:FindFirstChildOfClass("UIGradient"):Destroy() end
                 t.Content.Visible = false
             end
-            TweenService:Create(TabBtn, TweenInfo.new(0.2), {
-                BackgroundColor3 = Color3.fromRGB(0, 200, 100),
-                TextColor3 = Color3.fromRGB(20, 20, 20)
-            }):Play()
+            ApplyGradient(TabBtn, Theme.Grad1, Theme.Grad2)
+            TabBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            TweenService:Create(TabBtn, TweenInfo.new(0.3), {TextColor3 = Theme.BG}):Play()
             ScrollContent.Visible = true
         end)
 
@@ -950,54 +993,52 @@ function CustomUI:Window(options)
 
         function tabElements:Section(secOptions)
             local secLabel = Instance.new("TextLabel")
-            secLabel.Size = UDim2.new(1, 0, 0, 24)
+            secLabel.Size = UDim2.new(1, 0, 0, 26)
             secLabel.BackgroundTransparency = 1
             secLabel.Text = secOptions.Title or "Section"
-            secLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
+            secLabel.TextColor3 = Theme.Grad1
             secLabel.Font = Enum.Font.GothamBlack
-            secLabel.TextSize = 14
+            secLabel.TextSize = 15
             secLabel.TextXAlignment = Enum.TextXAlignment.Left
             secLabel.Parent = ScrollContent
         end
 
-        -- ==========================================
-        -- ฟังก์ชัน Toggle ที่อัปเดตสถานะได้จากภายนอก
-        -- ==========================================
         function tabElements:Toggle(togOptions)
             local state = togOptions.Value or false
             local cb = togOptions.Callback or function() end
 
             local TogFrame = Instance.new("Frame")
-            TogFrame.Size = UDim2.new(1, 0, 0, 40)
-            TogFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+            TogFrame.Size = UDim2.new(1, 0, 0, 45)
+            TogFrame.BackgroundColor3 = Theme.ElementBG
             TogFrame.Parent = ScrollContent
-            Instance.new("UICorner", TogFrame).CornerRadius = UDim.new(0, 6)
-            
-            local TogStroke = Instance.new("UIStroke")
-            TogStroke.Color = Color3.fromRGB(40, 40, 50)
-            TogStroke.Parent = TogFrame
+            Instance.new("UICorner", TogFrame).CornerRadius = UDim.new(0, 8)
+            local TogStroke = Instance.new("UIStroke", TogFrame)
+            TogStroke.Color = Theme.Stroke
+            TogStroke.Thickness = 1.5
 
             local TogLabel = Instance.new("TextLabel")
-            TogLabel.Size = UDim2.new(1, -60, 1, 0)
-            TogLabel.Position = UDim2.new(0, 12, 0, 0)
+            TogLabel.Size = UDim2.new(1, -70, 1, 0)
+            TogLabel.Position = UDim2.new(0, 15, 0, 0)
             TogLabel.BackgroundTransparency = 1
             TogLabel.Text = togOptions.Title or "Toggle"
-            TogLabel.TextColor3 = Color3.fromRGB(230, 230, 230)
-            TogLabel.Font = Enum.Font.GothamSemibold
+            TogLabel.TextColor3 = Theme.TextWhite
+            TogLabel.Font = Enum.Font.GothamBold
             TogLabel.TextSize = 13
             TogLabel.TextXAlignment = Enum.TextXAlignment.Left
             TogLabel.Parent = TogFrame
 
             local SwitchBg = Instance.new("Frame")
-            SwitchBg.Size = UDim2.new(0, 44, 0, 22)
-            SwitchBg.Position = UDim2.new(1, -55, 0.5, -11)
-            SwitchBg.BackgroundColor3 = state and Color3.fromRGB(0, 200, 100) or Color3.fromRGB(40, 40, 45)
+            SwitchBg.Size = UDim2.new(0, 48, 0, 24)
+            SwitchBg.Position = UDim2.new(1, -60, 0.5, -12)
+            SwitchBg.BackgroundColor3 = state and Color3.fromRGB(255,255,255) or Theme.PanelBG
             SwitchBg.Parent = TogFrame
             Instance.new("UICorner", SwitchBg).CornerRadius = UDim.new(1, 0)
+            local swGrad = nil
+            if state then swGrad = ApplyGradient(SwitchBg, Theme.Grad1, Theme.Grad2) end
 
             local SwitchKnob = Instance.new("Frame")
-            SwitchKnob.Size = UDim2.new(0, 18, 0, 18)
-            SwitchKnob.Position = state and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
+            SwitchKnob.Size = UDim2.new(0, 20, 0, 20)
+            SwitchKnob.Position = state and UDim2.new(1, -22, 0.5, -10) or UDim2.new(0, 2, 0.5, -10)
             SwitchKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
             SwitchKnob.Parent = SwitchBg
             Instance.new("UICorner", SwitchKnob).CornerRadius = UDim.new(1, 0)
@@ -1011,43 +1052,45 @@ function CustomUI:Window(options)
             local function fire()
                 state = not state
                 cb(state)
-                local goalBgColor = state and Color3.fromRGB(0, 200, 100) or Color3.fromRGB(40, 40, 45)
-                local goalKnobPos = state and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
-                local goalStroke = state and Color3.fromRGB(0, 150, 80) or Color3.fromRGB(40, 40, 50)
-                TweenService:Create(SwitchBg, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = goalBgColor}):Play()
-                TweenService:Create(SwitchKnob, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = goalKnobPos}):Play()
-                TweenService:Create(TogStroke, TweenInfo.new(0.25), {Color = goalStroke}):Play()
+                local goalKnobPos = state and UDim2.new(1, -22, 0.5, -10) or UDim2.new(0, 2, 0.5, -10)
+                local goalStroke = state and Theme.Grad1 or Theme.Stroke
+                
+                if state then
+                    SwitchBg.BackgroundColor3 = Color3.fromRGB(255,255,255)
+                    if not SwitchBg:FindFirstChildOfClass("UIGradient") then ApplyGradient(SwitchBg, Theme.Grad1, Theme.Grad2) end
+                else
+                    SwitchBg.BackgroundColor3 = Theme.PanelBG
+                    if SwitchBg:FindFirstChildOfClass("UIGradient") then SwitchBg:FindFirstChildOfClass("UIGradient"):Destroy() end
+                end
+                
+                TweenService:Create(SwitchKnob, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = goalKnobPos}):Play()
+                TweenService:Create(TogStroke, TweenInfo.new(0.3), {Color = goalStroke}):Play()
             end
             
             clickOverlay.MouseButton1Click:Connect(fire)
-            return { 
-                Set = function(newState) 
-                    if state ~= newState then fire() end 
-                end 
-            }
+            return { Set = function(newState) if state ~= newState then fire() end end }
         end
 
         function tabElements:Button(btnOptions)
             local cb = btnOptions.Callback or function() end
 
             local BtnFrame = Instance.new("TextButton")
-            BtnFrame.Size = UDim2.new(1, 0, 0, 36)
-            BtnFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+            BtnFrame.Size = UDim2.new(1, 0, 0, 40)
+            BtnFrame.BackgroundColor3 = Theme.ElementBG
             BtnFrame.Text = btnOptions.Title or "Button"
-            BtnFrame.TextColor3 = Color3.fromRGB(255, 255, 255)
-            BtnFrame.Font = Enum.Font.GothamBold
+            BtnFrame.TextColor3 = Theme.TextWhite
+            BtnFrame.Font = Enum.Font.GothamBlack
             BtnFrame.TextSize = 13
             BtnFrame.Parent = ScrollContent
-            Instance.new("UICorner", BtnFrame).CornerRadius = UDim.new(0, 6)
+            Instance.new("UICorner", BtnFrame).CornerRadius = UDim.new(0, 8)
             
             local BtnStroke = Instance.new("UIStroke")
-            BtnStroke.Color = Color3.fromRGB(50, 50, 60)
+            BtnStroke.Color = Theme.Stroke
+            BtnStroke.Thickness = 1.5
             BtnStroke.Parent = BtnFrame
 
-            BtnFrame.MouseButton1Down:Connect(function() TweenService:Create(BtnFrame, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(0, 180, 90)}):Play() end)
-            BtnFrame.MouseButton1Up:Connect(function() TweenService:Create(BtnFrame, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(35, 35, 40)}):Play() cb() end)
-            BtnFrame.MouseEnter:Connect(function() TweenService:Create(BtnFrame, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(35, 35, 40)}):Play() end)
-            BtnFrame.MouseLeave:Connect(function() TweenService:Create(BtnFrame, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 30, 35)}):Play() end)
+            AddPressAnimation(BtnFrame)
+            BtnFrame.MouseButton1Click:Connect(cb)
         end
 
         function tabElements:Slider(sldOptions)
@@ -1057,36 +1100,37 @@ function CustomUI:Window(options)
             local cb = sldOptions.Callback or function() end
 
             local SldFrame = Instance.new("Frame")
-            SldFrame.Size = UDim2.new(1, 0, 0, 50)
-            SldFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+            SldFrame.Size = UDim2.new(1, 0, 0, 55)
+            SldFrame.BackgroundColor3 = Theme.ElementBG
             SldFrame.Parent = ScrollContent
-            Instance.new("UICorner", SldFrame).CornerRadius = UDim.new(0, 6)
-            Instance.new("UIStroke", SldFrame).Color = Color3.fromRGB(40, 40, 50)
+            Instance.new("UICorner", SldFrame).CornerRadius = UDim.new(0, 8)
+            Instance.new("UIStroke", SldFrame).Color = Theme.Stroke
 
             local SldLabel = Instance.new("TextLabel")
-            SldLabel.Size = UDim2.new(1, -20, 0, 20)
-            SldLabel.Position = UDim2.new(0, 12, 0, 6)
+            SldLabel.Size = UDim2.new(1, -30, 0, 20)
+            SldLabel.Position = UDim2.new(0, 15, 0, 8)
             SldLabel.BackgroundTransparency = 1
             SldLabel.Text = sldOptions.Title .. " : " .. tostring(val)
-            SldLabel.TextColor3 = Color3.fromRGB(230, 230, 230)
-            SldLabel.Font = Enum.Font.GothamSemibold
+            SldLabel.TextColor3 = Theme.TextWhite
+            SldLabel.Font = Enum.Font.GothamBold
             SldLabel.TextSize = 13
             SldLabel.TextXAlignment = Enum.TextXAlignment.Left
             SldLabel.Parent = SldFrame
 
             local Track = Instance.new("Frame")
-            Track.Size = UDim2.new(1, -24, 0, 6)
-            Track.Position = UDim2.new(0, 12, 0, 35)
-            Track.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+            Track.Size = UDim2.new(1, -30, 0, 6)
+            Track.Position = UDim2.new(0, 15, 0, 38)
+            Track.BackgroundColor3 = Theme.PanelBG
             Track.Parent = SldFrame
             Instance.new("UICorner", Track).CornerRadius = UDim.new(1, 0)
 
             local Fill = Instance.new("Frame")
             local percent = (val - min) / (max - min)
             Fill.Size = UDim2.new(percent, 0, 1, 0)
-            Fill.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+            Fill.BackgroundColor3 = Color3.fromRGB(255,255,255)
             Fill.Parent = Track
             Instance.new("UICorner", Fill).CornerRadius = UDim.new(1, 0)
+            ApplyGradient(Fill, Theme.Grad1, Theme.Grad2, 0)
 
             local sldBtn = Instance.new("TextButton")
             sldBtn.Size = UDim2.new(1, 0, 1, 20)
@@ -1117,38 +1161,143 @@ function CustomUI:Window(options)
             local cb = txtOptions.Callback or function() end
 
             local TxtFrame = Instance.new("Frame")
-            TxtFrame.Size = UDim2.new(1, 0, 0, 42)
-            TxtFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+            TxtFrame.Size = UDim2.new(1, 0, 0, 45)
+            TxtFrame.BackgroundColor3 = Theme.ElementBG
             TxtFrame.Parent = ScrollContent
-            Instance.new("UICorner", TxtFrame).CornerRadius = UDim.new(0, 6)
-            Instance.new("UIStroke", TxtFrame).Color = Color3.fromRGB(40, 40, 50)
+            Instance.new("UICorner", TxtFrame).CornerRadius = UDim.new(0, 8)
+            Instance.new("UIStroke", TxtFrame).Color = Theme.Stroke
 
             local TxtLabel = Instance.new("TextLabel")
             TxtLabel.Size = UDim2.new(0.5, 0, 1, 0)
-            TxtLabel.Position = UDim2.new(0, 12, 0, 0)
+            TxtLabel.Position = UDim2.new(0, 15, 0, 0)
             TxtLabel.BackgroundTransparency = 1
             TxtLabel.Text = txtOptions.Title or "Textbox"
-            TxtLabel.TextColor3 = Color3.fromRGB(230, 230, 230)
-            TxtLabel.Font = Enum.Font.GothamSemibold
+            TxtLabel.TextColor3 = Theme.TextWhite
+            TxtLabel.Font = Enum.Font.GothamBold
             TxtLabel.TextSize = 13
             TxtLabel.TextXAlignment = Enum.TextXAlignment.Left
             TxtLabel.Parent = TxtFrame
 
             local Box = Instance.new("TextBox")
-            Box.Size = UDim2.new(0.4, 0, 0, 28)
-            Box.Position = UDim2.new(0.6, -12, 0.5, -14)
-            Box.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+            Box.Size = UDim2.new(0.4, 0, 0, 30)
+            Box.Position = UDim2.new(0.6, -15, 0.5, -15)
+            Box.BackgroundColor3 = Theme.BG
             Box.Text = txtOptions.Value or ""
             Box.PlaceholderText = txtOptions.Placeholder or ""
-            Box.TextColor3 = Color3.fromRGB(0, 200, 100)
-            Box.Font = Enum.Font.GothamBold
+            Box.TextColor3 = Theme.Grad1
+            Box.Font = Enum.Font.GothamBlack
             Box.TextSize = 12
             Box.ClearTextOnFocus = txtOptions.ClearTextOnFocus or false
             Box.Parent = TxtFrame
-            Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 4)
-            Instance.new("UIStroke", Box).Color = Color3.fromRGB(50, 50, 60)
+            Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 6)
+            Instance.new("UIStroke", Box).Color = Theme.Stroke
 
             Box.FocusLost:Connect(function() cb(Box.Text) end)
+        end
+
+        function tabElements:Dropdown(dropOptions)
+            local list = dropOptions.List or {}
+            local cb = dropOptions.Callback or function() end
+
+            local DropFrame = Instance.new("Frame")
+            DropFrame.Size = UDim2.new(1, 0, 0, 45)
+            DropFrame.BackgroundColor3 = Theme.ElementBG
+            DropFrame.Parent = ScrollContent
+            Instance.new("UICorner", DropFrame).CornerRadius = UDim.new(0, 8)
+            local DropStroke = Instance.new("UIStroke", DropFrame)
+            DropStroke.Color = Theme.Stroke
+            DropStroke.Thickness = 1.5
+
+            local DropBtn = Instance.new("TextButton")
+            DropBtn.Size = UDim2.new(1, 0, 1, 0)
+            DropBtn.BackgroundTransparency = 1
+            DropBtn.Text = "" 
+            DropBtn.Parent = DropFrame
+
+            local TitleLabel = Instance.new("TextLabel")
+            TitleLabel.Size = UDim2.new(1, -50, 1, 0)
+            TitleLabel.Position = UDim2.new(0, 15, 0, 0)
+            TitleLabel.BackgroundTransparency = 1
+            TitleLabel.Text = dropOptions.Title or "Dropdown"
+            TitleLabel.TextColor3 = Theme.TextWhite
+            TitleLabel.Font = Enum.Font.GothamBold
+            TitleLabel.TextSize = 13
+            TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+            TitleLabel.Parent = DropFrame
+
+            local ArrowLabel = Instance.new("TextLabel")
+            ArrowLabel.Size = UDim2.new(0, 30, 1, 0)
+            ArrowLabel.Position = UDim2.new(1, -30, 0, 0)
+            ArrowLabel.BackgroundTransparency = 1
+            ArrowLabel.Text = "▼"
+            ArrowLabel.TextColor3 = Theme.Grad1
+            ArrowLabel.Font = Enum.Font.GothamBlack
+            ArrowLabel.TextSize = 14
+            ArrowLabel.Parent = DropFrame
+
+            local ListFrame = Instance.new("ScrollingFrame")
+            ListFrame.Size = UDim2.new(1, -10, 0, 110)
+            ListFrame.Position = UDim2.new(0, 5, 1, 5)
+            ListFrame.BackgroundColor3 = Theme.PanelBG
+            ListFrame.ZIndex = 10
+            ListFrame.Visible = false
+            ListFrame.ScrollBarThickness = 2
+            ListFrame.BorderSizePixel = 0
+            ListFrame.Parent = DropFrame
+            Instance.new("UICorner", ListFrame).CornerRadius = UDim.new(0, 8)
+            local ListStroke = Instance.new("UIStroke", ListFrame)
+            ListStroke.Color = Theme.Stroke
+            
+            local ListLayout = Instance.new("UIListLayout")
+            ListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+            ListLayout.Parent = ListFrame
+
+            local isDropped = false
+            DropBtn.MouseButton1Click:Connect(function()
+                isDropped = not isDropped
+                ListFrame.Visible = isDropped
+                DropFrame.Size = isDropped and UDim2.new(1, 0, 0, 165) or UDim2.new(1, 0, 0, 45)
+                ArrowLabel.Text = isDropped and "▲" or "▼"
+                TweenService:Create(DropStroke, TweenInfo.new(0.3), {Color = isDropped and Theme.Grad1 or Theme.Stroke}):Play()
+                ScrollContent.CanvasSize = UDim2.new(0, 0, 0, ScrollLayout.AbsoluteContentSize.Y + 30)
+            end)
+
+            local dropObj = {}
+            function dropObj:Refresh(newList)
+                for _, child in pairs(ListFrame:GetChildren()) do
+                    if child:IsA("TextButton") then child:Destroy() end
+                end
+                for _, item in pairs(newList) do
+                    local ItemBtn = Instance.new("TextButton")
+                    ItemBtn.Size = UDim2.new(1, 0, 0, 32)
+                    ItemBtn.BackgroundColor3 = Theme.PanelBG
+                    ItemBtn.BorderSizePixel = 0
+                    ItemBtn.Text = "  " .. item
+                    ItemBtn.TextColor3 = Theme.TextGray
+                    ItemBtn.Font = Enum.Font.GothamBold
+                    ItemBtn.TextSize = 12
+                    ItemBtn.TextXAlignment = Enum.TextXAlignment.Left
+                    ItemBtn.ZIndex = 11
+                    ItemBtn.Parent = ListFrame
+                    
+                    ItemBtn.MouseEnter:Connect(function() TweenService:Create(ItemBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.ElementBG, TextColor3 = Theme.Grad1}):Play() end)
+                    ItemBtn.MouseLeave:Connect(function() TweenService:Create(ItemBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.PanelBG, TextColor3 = Theme.TextGray}):Play() end)
+                    
+                    ItemBtn.MouseButton1Click:Connect(function()
+                        TitleLabel.Text = (dropOptions.Title or "Dropdown") .. " : " .. item
+                        isDropped = false
+                        ListFrame.Visible = false
+                        DropFrame.Size = UDim2.new(1, 0, 0, 45)
+                        ArrowLabel.Text = "▼"
+                        TweenService:Create(DropStroke, TweenInfo.new(0.3), {Color = Theme.Stroke}):Play()
+                        ScrollContent.CanvasSize = UDim2.new(0, 0, 0, ScrollLayout.AbsoluteContentSize.Y + 30)
+                        cb(item)
+                    end)
+                end
+                ListFrame.CanvasSize = UDim2.new(0, 0, 0, ListLayout.AbsoluteContentSize.Y)
+            end
+            dropObj:Refresh(list)
+            return dropObj
         end
 
         return tabElements
@@ -1166,10 +1315,10 @@ end
 -- [[ การสร้าง UI แผงหลักด้วย Library ]]
 -- ==========================================
 local Window = CustomUI:Window({
-    Title = " [ BOSS69 ] - Premium Build",
+    Title = " BOSS69  ",
     Config = {
         Keybind = Enum.KeyCode.LeftControl,
-        Size = UDim2.new(0, 520, 0, 420)
+        Size = UDim2.new(0, 540, 0, 460)
     }
 })
 
@@ -1180,25 +1329,19 @@ local Tab1 = Window:Tab({Title = "ฟังก์ชันหลัก"})
 
 Tab1:Section({Title = "เปิด/ปิด แผง UI ภายนอก"})
 
--- ปุ่มเปิด/ปิด Follow UI
 Tab1:Toggle({
     Title = "เปิดแผง ตามติดชีวิตวาน (Follow UI)",
     Value = false,
     Callback = function(v)
-        if CoreGui:FindFirstChild("FollowSystemGui") then
-            CoreGui.FollowSystemGui.Enabled = v
-        end
+        if CoreGui:FindFirstChild("FollowSystemGui") then CoreGui.FollowSystemGui.Enabled = v end
     end
 })
 
--- ปุ่มเปิด/ปิด TP Manager UI
 Tab1:Toggle({
     Title = "เปิดแผง ระบบบันทึกพิกัด (TP Manager)",
     Value = false,
     Callback = function(v)
-        if CoreGui:FindFirstChild("TeleportSystem") then
-            CoreGui.TeleportSystem.Enabled = v
-        end
+        if CoreGui:FindFirstChild("TeleportSystem") then CoreGui.TeleportSystem.Enabled = v end
     end
 })
 
@@ -1220,7 +1363,6 @@ Tab1:Toggle({
     end
 })
 
--- เก็บตัวแปร Toggle ของ FLY เอาไว้เรียกใช้ตอนท้ายสคริปต์
 local flyToggle = Tab1:Toggle({
     Title = "เปิดใช้งานเมนูบิน (Fly GUI)",
     Value = false,
@@ -1377,8 +1519,4 @@ Window:Notify({
     Desc = "ระบบ UI Premium รันเสร็จสิ้น!"
 })
 
--- ==========================================
--- [[ ระบบออโต้รัน FLY (Auto Start) ]]
--- ==========================================
--- สั่งให้เปิด FLY อัตโนมัติทันทีเมื่อรันสคริปต์เสร็จ และเปลี่ยนสีปุ่มในแผงเป็นสีเขียว
 flyToggle.Set(true)
