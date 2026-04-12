@@ -9,6 +9,9 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService") 
 local localPlayer = Players.LocalPlayer
 
+-- ตรวจจับว่าผู้เล่นใช้มือถือหรือไม่ (มีระบบสัมผัสและไม่มีคีย์บอร์ด)
+local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
 local SelectedPlayer = nil
 local NoclipLoop = nil
 local ESP_Enabled = false
@@ -126,8 +129,8 @@ local function LoadUltraFlyGUI()
     screenGui.DisplayOrder = 2147483647
 
     local mainFrame = Instance.new("Frame")
-    mainFrame.Size = UDim2.new(0, 80, 0, 35)
-    mainFrame.Position = UDim2.new(0.5, -40, 0.2, 0)
+    mainFrame.Size = isMobile and UDim2.new(0, 70, 0, 30) or UDim2.new(0, 80, 0, 35)
+    mainFrame.Position = isMobile and UDim2.new(0.5, -35, 0.2, 0) or UDim2.new(0.5, -40, 0.2, 0)
     mainFrame.BackgroundTransparency = 1
     mainFrame.Active = true
     mainFrame.Parent = screenGui
@@ -314,8 +317,8 @@ FollowScreenGui.Enabled = false
 FollowScreenGui.Parent = CoreGui
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 320, 0, 200)
-frame.Position = UDim2.new(0.5, -160, 0.5, -100)
+frame.Size = isMobile and UDim2.new(0, 260, 0, 180) or UDim2.new(0, 320, 0, 200)
+frame.Position = isMobile and UDim2.new(0.5, -130, 0.5, -90) or UDim2.new(0.5, -160, 0.5, -100)
 frame.BackgroundColor3 = Theme.BG
 frame.BorderSizePixel = 0
 frame.Active = true
@@ -524,11 +527,11 @@ toggleBtn.MouseButton1Click:Connect(function()
     isCollapsed = not isCollapsed
     if isCollapsed then
         contentFrame.Visible = false
-        frame.Size = UDim2.new(0, 320, 0, 40)
+        frame.Size = isMobile and UDim2.new(0, 260, 0, 40) or UDim2.new(0, 320, 0, 40)
         toggleBtn.Text = "👉"
     else
         contentFrame.Visible = true
-        frame.Size = UDim2.new(0, 320, 0, 200)
+        frame.Size = isMobile and UDim2.new(0, 260, 0, 180) or UDim2.new(0, 320, 0, 200)
         toggleBtn.Text = "👌"
     end
 end)
@@ -598,7 +601,7 @@ TPMainFrame.Name = "MainFrame"
 TPMainFrame.Parent = TeleportScreenGui
 TPMainFrame.BackgroundColor3 = Theme.BG
 TPMainFrame.Position = UDim2.new(0.1, 0, 0.1, 0)
-TPMainFrame.Size = UDim2.new(0, 200, 0, 150)
+TPMainFrame.Size = isMobile and UDim2.new(0, 160, 0, 130) or UDim2.new(0, 200, 0, 150)
 TPMainFrame.Active = true
 TPMainFrame.ClipsDescendants = true 
 MakeDraggableAndClamped(TPMainFrame)
@@ -663,7 +666,7 @@ ListFrame.Name = "ListFrame"
 ListFrame.Parent = TeleportScreenGui
 ListFrame.BackgroundColor3 = Theme.BG
 ListFrame.Position = UDim2.new(0.3, 0, 0.1, 0)
-ListFrame.Size = UDim2.new(0, 300, 0, 400)
+ListFrame.Size = isMobile and UDim2.new(0, 240, 0, 300) or UDim2.new(0, 300, 0, 400)
 ListFrame.Visible = false
 ListFrame.Active = true
 MakeDraggableAndClamped(ListFrame)
@@ -690,12 +693,12 @@ local isMinimized = false
 MinimizeBtn.MouseButton1Click:Connect(function()
     isMinimized = not isMinimized
     if isMinimized then
-        TPMainFrame:TweenSize(UDim2.new(0, 200, 0, 35), "Out", "Quad", 0.3, true)
+        TPMainFrame:TweenSize(isMobile and UDim2.new(0, 160, 0, 35) or UDim2.new(0, 200, 0, 35), "Out", "Quad", 0.3, true)
         MinimizeBtn.Text = "+"
         SaveBtn.Visible = false
         ListBtn.Visible = false
     else
-        TPMainFrame:TweenSize(UDim2.new(0, 200, 0, 150), "Out", "Quad", 0.3, true)
+        TPMainFrame:TweenSize(isMobile and UDim2.new(0, 160, 0, 130) or UDim2.new(0, 200, 0, 150), "Out", "Quad", 0.3, true)
         MinimizeBtn.Text = "-"
         SaveBtn.Visible = true
         ListBtn.Visible = true
@@ -801,7 +804,7 @@ end
 
 function CustomUI:Window(options)
     local title = options.Title or "UI"
-    local size = options.Size or UDim2.new(0, 560, 0, 440)
+    local size = options.Size or (isMobile and UDim2.new(0, 380, 0, 280) or UDim2.new(0, 560, 0, 440))
     
     local MainFrame = Instance.new("Frame")
     MainFrame.Size = size
@@ -823,13 +826,13 @@ function CustomUI:Window(options)
     MakeDraggableAndClamped(MainFrame)
 
     local FloatingBtn = Instance.new("TextButton")
-    FloatingBtn.Size = UDim2.new(0, 55, 0, 55)
-    FloatingBtn.Position = UDim2.new(1, -75, 0, 20)
+    FloatingBtn.Size = isMobile and UDim2.new(0, 45, 0, 45) or UDim2.new(0, 55, 0, 55)
+    FloatingBtn.Position = isMobile and UDim2.new(1, -60, 0, 15) or UDim2.new(1, -75, 0, 20)
     FloatingBtn.BackgroundColor3 = Theme.BG
     FloatingBtn.Text = "B" 
     FloatingBtn.TextColor3 = Theme.TextWhite
     FloatingBtn.Font = Enum.Font.GothamBlack
-    FloatingBtn.TextSize = 28
+    FloatingBtn.TextSize = isMobile and 22 or 28
     FloatingBtn.Parent = MasterScreenGui
 
     Instance.new("UICorner", FloatingBtn).CornerRadius = UDim.new(1, 0)
@@ -900,8 +903,9 @@ function CustomUI:Window(options)
         end)
     end
 
+    local tabWidth = isMobile and 100 or 140
     local TabContainer = Instance.new("Frame")
-    TabContainer.Size = UDim2.new(0, 140, 1, -45)
+    TabContainer.Size = UDim2.new(0, tabWidth, 1, -45)
     TabContainer.Position = UDim2.new(0, 0, 0, 45)
     TabContainer.BackgroundColor3 = Theme.PanelBG
     TabContainer.BorderSizePixel = 0
@@ -919,8 +923,8 @@ function CustomUI:Window(options)
     TabPadding.Parent = TabContainer
 
     local ContentContainer = Instance.new("Frame")
-    ContentContainer.Size = UDim2.new(1, -140, 1, -45)
-    ContentContainer.Position = UDim2.new(0, 140, 0, 45)
+    ContentContainer.Size = UDim2.new(1, -tabWidth, 1, -45)
+    ContentContainer.Position = UDim2.new(0, tabWidth, 0, 45)
     ContentContainer.BackgroundTransparency = 1
     ContentContainer.Parent = MainFrame
 
@@ -1318,7 +1322,7 @@ local Window = CustomUI:Window({
     Title = " BOSS69  ",
     Config = {
         Keybind = Enum.KeyCode.LeftControl,
-        Size = UDim2.new(0, 540, 0, 460)
+        Size = isMobile and UDim2.new(0, 380, 0, 280) or UDim2.new(0, 540, 0, 460)
     }
 })
 
