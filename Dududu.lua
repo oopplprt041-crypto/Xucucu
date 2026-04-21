@@ -14,11 +14,9 @@ local isMobile = UserInputService.TouchEnabled and not UserInputService.Keyboard
 
 local SelectedPlayer = nil
 local NoclipLoop = nil
-local ESP_Enabled = false
-local ESP_Storage = {}
-local ESP_AddConnection = nil
-local ESP_RemoveConnection = nil
 
+-- [ตัวแปรของ ESP]
+local ESP_Enabled = false
 local SpeedEnabled = false
 local SpeedValue = 16
 local BrightEnabled = false
@@ -27,6 +25,131 @@ local BrightValue = 2
 local DefaultBrightness = Lighting.Brightness
 local DefaultClockTime = Lighting.ClockTime
 local DefaultGlobalShadows = Lighting.GlobalShadows
+
+-- ==========================================
+-- [[ ฟังก์ชันระบบ ESP ใหม่ (ไร้บัค 100%) ]]
+-- ==========================================
+local function AddESP(player)
+    if player == localPlayer or not ESP_Enabled then return end 
+    
+    local character = player.Character
+    if not character then return end
+
+    -- ลบอันเก่าออกก่อนเพื่อป้องกันการซ้อนทับ
+    for _, v in pairs(character:GetChildren()) do
+        if v.Name == "PlayerESP" or v.Name == "ESP_Label" then v:Destroy() end
+    end
+
+    -- วาดขอบ
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "PlayerESP"
+    highlight.Adornee = character
+    highlight.FillTransparency = 1 
+    highlight.OutlineColor = Color3.new(1, 1, 1) 
+    highlight.OutlineTransparency = 0 
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop 
+    highlight.Parent = character
+
+    -- ป้ายชื่อบนหัว
+    local head = character:FindFirstChild("Head") or character:FindFirstChild("HumanoidRootPart")
+    if head then
+        local billboard = Instance.new("BillboardGui")
+        billboard.Name = "ESP_Label"
+        billboard.Adornee = head
+        billboard.Size = UDim2.new(0, 500, 0, 50)
+        billboard.StudsOffset = Vector3.new(0, 3.5, 0) 
+        billboard.AlwaysOnTop = true
+        
+        local textLabel = Instance.new("TextLabel")
+        textLabel.Name = "InfoText"
+        textLabel.Size = UDim2.new(1, 0, 1, 0)
+        textLabel.BackgroundTransparency = 1
+        textLabel.Text = ""
+        textLabel.TextColor3 = Color3.new(1, 1, 1)
+        textLabel.TextStrokeTransparency = 0 
+        textLabel.Font = Enum.Font.GothamBold
+        textLabel.TextSize = 13
+        textLabel.Parent = billboard
+        
+        billboard.Parent = character
+    end
+end
+
+local function RemoveESP(player)
+    if player.Character then
+        for _, v in pairs(player.Character:GetChildren()) do
+            if v.Name == "PlayerESP" or v.Name == "ESP_Label" then
+                v:Destroy()
+            end
+        end
+    end
+end
+
+-- อัปเดตข้อความและสี ESP แบบเรียลไทม์
+RunService.RenderStepped:Connect(function()
+    if not ESP_Enabled then return end
+    
+    local myChar = localPlayer.Character
+    local myHrp = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= localPlayer then
+            local char = player.Character
+            if char then
+                local label = char:FindFirstChild("ESP_Label")
+                local highlight = char:FindFirstChild("PlayerESP")
+                local humanoid = char:FindFirstChild("Humanoid")
+                local targetHrp = char:FindFirstChild("HumanoidRootPart")
+                
+                if label and label:FindFirstChild("InfoText") and highlight and humanoid and targetHrp and myHrp then
+                    local distance = math.floor((myHrp.Position - targetHrp.Position).Magnitude)
+                    local hp = math.floor(humanoid.Health)
+                    local maxHp = math.floor(humanoid.MaxHealth)
+                    
+                    local tool = char:FindFirstChildOfClass("Tool")
+                    local heldItem = tool and tool.Name or "None"
+                    
+                    local nameDisplay = ""
+                    if player.DisplayName == player.Name then
+                        nameDisplay = player.Name
+                    else
+                        nameDisplay = player.DisplayName .. " (@" .. player.Name .. ")"
+                    end
+                    
+                    -- ตั้งค่าเป็นสีขาวล้วนสำหรับทุกคน
+                    local targetColor = Color3.fromRGB(255, 255, 255)
+                    
+                    highlight.OutlineColor = targetColor
+                    label.InfoText.TextColor3 = targetColor
+                    label.InfoText.Text = string.format("%s | HP: %d/%d | %d Studs | Item: %s", nameDisplay, hp, maxHp, distance, heldItem)
+                end
+            end
+        end
+    end
+end)
+
+-- จัดการการเกิดใหม่ (สร้าง Event ครั้งเดียวเพื่อกันบัค)
+local function SetupESPConnection(player)
+    player.CharacterAdded:Connect(function()
+        if ESP_Enabled then
+            task.wait(0.5) -- รอให้ตัวละครโหลดเสร็จก่อนสร้าง ESP
+            AddESP(player)
+        end
+    end)
+end
+
+Players.PlayerAdded:Connect(function(player)
+    SetupESPConnection(player)
+end)
+
+for _, player in pairs(Players:GetPlayers()) do
+    SetupESPConnection(player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    RemoveESP(player)
+end)
+
 
 -- ==========================================
 -- [[ ฟังก์ชันตกแต่งขั้นสูง (Premium Aesthetics) ]]
@@ -62,56 +185,6 @@ local function GetPlayerList()
         end
     end
     return list
-end
-
-local function CreateESP(plr)
-    if ESP_Storage[plr] then return end 
-
-    local Billboard = Instance.new("BillboardGui")
-    local TextLabel = Instance.new("TextLabel")
-    Billboard.Name = "BOSS69_ESP"
-    Billboard.Size = UDim2.new(0, 100, 0, 30)
-    Billboard.AlwaysOnTop = true
-    Billboard.ExtentsOffset = Vector3.new(0, 3, 0)
-    Billboard.Parent = CoreGui
-    
-    TextLabel.Parent = Billboard
-    TextLabel.BackgroundTransparency = 1
-    TextLabel.Size = UDim2.new(1, 0, 1, 0)
-    TextLabel.TextColor3 = Theme.Grad1
-    TextLabel.TextSize = 11
-    TextLabel.Font = Enum.Font.GothamBlack
-    
-    local stroke = Instance.new("TextStroke")
-    stroke.Color = Color3.fromRGB(0, 0, 0)
-    stroke.Thickness = 1
-    stroke.Parent = TextLabel
-    
-    ESP_Storage[plr] = Billboard
-    
-    local Connection
-    Connection = RunService.Heartbeat:Connect(function()
-        if ESP_Enabled and plr.Character and plr.Character:FindFirstChild("Head") and plr.Parent then
-            local head = plr.Character.Head
-            local hum = plr.Character:FindFirstChildOfClass("Humanoid")
-            local lpChar = Players.LocalPlayer.Character
-            local dist = 0
-            if lpChar and lpChar:FindFirstChild("Head") then
-                dist = math.floor((head.Position - lpChar.Head.Position).Magnitude)
-            end
-            
-            Billboard.Adornee = head
-            Billboard.Enabled = true
-            TextLabel.Text = string.format("%s\nHP: %d | Dist: %d", plr.DisplayName, (hum and hum.Health or 0), dist)
-        else
-            Billboard.Enabled = false
-            if not plr.Parent then
-                if Billboard then Billboard:Destroy() end
-                if Connection then Connection:Disconnect() end
-                ESP_Storage[plr] = nil
-            end
-        end
-    end)
 end
 
 local function LoadUltraFlyGUI()
@@ -308,7 +381,7 @@ end
 
 
 -- ==========================================
--- [[ 1. โค้ดเดิม: ระบบตามติดชีวิตวาน (Follow System) ]]
+-- [[ 1. ระบบตามติดชีวิตวาน (Follow System) ]]
 -- ==========================================
 local FollowScreenGui = Instance.new("ScreenGui")
 FollowScreenGui.Name = "FollowSystemGui"
@@ -541,7 +614,7 @@ Players.PlayerRemoving:Connect(updatePlayerList)
 updatePlayerList()
 
 local quickFrame = Instance.new("Frame")
-quickFrame.Size = UDim2.new(0, 110, 0, 70)
+quickFrame.Size = UDim2.new(0, 110, 0, 40) 
 quickFrame.Position = UDim2.new(1, -120, 0.5, -30)
 quickFrame.BackgroundColor3 = Theme.BG
 quickFrame.Visible = false
@@ -556,7 +629,7 @@ ApplyGradient(qfStroke, Theme.Grad2, Theme.Grad1, 90)
 
 local qFollow = Instance.new("TextButton")
 qFollow.Size = UDim2.new(1, -10, 0, 25)
-qFollow.Position = UDim2.new(0, 5, 0, 5)
+qFollow.Position = UDim2.new(0, 5, 0, 7)
 qFollow.Text = "ติดวานมัน🖕"
 qFollow.BackgroundColor3 = Theme.ElementBG
 qFollow.TextColor3 = Theme.TextWhite
@@ -568,27 +641,24 @@ local qFollowStroke = Instance.new("UIStroke", qFollow)
 qFollowStroke.Thickness = 1.5
 ApplyGradient(qFollowStroke, Color3.fromRGB(0, 255, 100), Color3.fromRGB(0, 150, 50))
 
-local qCancel = Instance.new("TextButton")
-qCancel.Size = UDim2.new(1, -10, 0, 25)
-qCancel.Position = UDim2.new(0, 5, 0, 35)
-qCancel.Text = "ยกเลิกติดวานมัน🖕"
-qCancel.BackgroundColor3 = Theme.ElementBG
-qCancel.TextColor3 = Theme.TextWhite
-qCancel.Font = Enum.Font.GothamBlack
-qCancel.TextSize = 12
-qCancel.Parent = quickFrame
-Instance.new("UICorner", qCancel).CornerRadius = UDim.new(0, 6)
-local qCancelStroke = Instance.new("UIStroke", qCancel)
-qCancelStroke.Thickness = 1.5
-ApplyGradient(qCancelStroke, Color3.fromRGB(255, 50, 50), Color3.fromRGB(150, 0, 0))
-
 quickPanelBtn.MouseButton1Click:Connect(function() quickFrame.Visible = not quickFrame.Visible end)
-qFollow.MouseButton1Click:Connect(function() if selectedPlayer then startFollow(selectedPlayer) end end)
-qCancel.MouseButton1Click:Connect(function() stopFollow() end)
 
+qFollow.MouseButton1Click:Connect(function() 
+    if following then
+        stopFollow()
+        qFollow.Text = "ติดวานมัน🖕"
+        qFollow.TextColor3 = Theme.TextWhite
+    else
+        if selectedPlayer then 
+            startFollow(selectedPlayer)
+            qFollow.Text = "ยกเลิกติดวาน🖕"
+            qFollow.TextColor3 = Color3.fromRGB(255, 50, 50) 
+        end 
+    end 
+end)
 
 -- ==========================================
--- [[ 2. โค้ดเดิม: ระบบบันทึกพิกัด (TP Manager) ]]
+-- [[ 2. ระบบบันทึกพิกัด (TP Manager) ]]
 -- ==========================================
 local TeleportScreenGui = Instance.new("ScreenGui")
 TeleportScreenGui.Name = "TeleportSystem"
@@ -783,7 +853,6 @@ MasterScreenGui.ResetOnSpawn = false
 MasterScreenGui.DisplayOrder = 2147483647
 MasterScreenGui.Parent = CoreGui
 
--- ฟังก์ชันสร้าง Animation ขยายปุ่มตอนกด
 local function AddPressAnimation(btn)
     btn.MouseEnter:Connect(function()
         TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.PanelBG}):Play()
@@ -816,7 +885,6 @@ function CustomUI:Window(options)
     
     Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
 
-    -- เส้นขอบแบบไล่สีล้ำๆ
     local MainStroke = Instance.new("UIStroke")
     MainStroke.Thickness = 2
     MainStroke.Transparency = 0.1
@@ -840,7 +908,7 @@ function CustomUI:Window(options)
     FloatStroke.Thickness = 3
     FloatStroke.Parent = FloatingBtn
     ApplyGradient(FloatStroke, Theme.Grad1, Theme.Grad2)
-    ApplyGradient(FloatingBtn, Theme.Grad2, Theme.Grad1) -- ทำให้ตัวหนังสือ B ไล่สีด้วย
+    ApplyGradient(FloatingBtn, Theme.Grad2, Theme.Grad1) 
 
     MakeDraggableAndClamped(FloatingBtn)
 
@@ -1199,111 +1267,6 @@ function CustomUI:Window(options)
             Box.FocusLost:Connect(function() cb(Box.Text) end)
         end
 
-        function tabElements:Dropdown(dropOptions)
-            local list = dropOptions.List or {}
-            local cb = dropOptions.Callback or function() end
-
-            local DropFrame = Instance.new("Frame")
-            DropFrame.Size = UDim2.new(1, 0, 0, 45)
-            DropFrame.BackgroundColor3 = Theme.ElementBG
-            DropFrame.Parent = ScrollContent
-            Instance.new("UICorner", DropFrame).CornerRadius = UDim.new(0, 8)
-            local DropStroke = Instance.new("UIStroke", DropFrame)
-            DropStroke.Color = Theme.Stroke
-            DropStroke.Thickness = 1.5
-
-            local DropBtn = Instance.new("TextButton")
-            DropBtn.Size = UDim2.new(1, 0, 1, 0)
-            DropBtn.BackgroundTransparency = 1
-            DropBtn.Text = "" 
-            DropBtn.Parent = DropFrame
-
-            local TitleLabel = Instance.new("TextLabel")
-            TitleLabel.Size = UDim2.new(1, -50, 1, 0)
-            TitleLabel.Position = UDim2.new(0, 15, 0, 0)
-            TitleLabel.BackgroundTransparency = 1
-            TitleLabel.Text = dropOptions.Title or "Dropdown"
-            TitleLabel.TextColor3 = Theme.TextWhite
-            TitleLabel.Font = Enum.Font.GothamBold
-            TitleLabel.TextSize = 13
-            TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-            TitleLabel.Parent = DropFrame
-
-            local ArrowLabel = Instance.new("TextLabel")
-            ArrowLabel.Size = UDim2.new(0, 30, 1, 0)
-            ArrowLabel.Position = UDim2.new(1, -30, 0, 0)
-            ArrowLabel.BackgroundTransparency = 1
-            ArrowLabel.Text = "▼"
-            ArrowLabel.TextColor3 = Theme.Grad1
-            ArrowLabel.Font = Enum.Font.GothamBlack
-            ArrowLabel.TextSize = 14
-            ArrowLabel.Parent = DropFrame
-
-            local ListFrame = Instance.new("ScrollingFrame")
-            ListFrame.Size = UDim2.new(1, -10, 0, 110)
-            ListFrame.Position = UDim2.new(0, 5, 1, 5)
-            ListFrame.BackgroundColor3 = Theme.PanelBG
-            ListFrame.ZIndex = 10
-            ListFrame.Visible = false
-            ListFrame.ScrollBarThickness = 2
-            ListFrame.BorderSizePixel = 0
-            ListFrame.Parent = DropFrame
-            Instance.new("UICorner", ListFrame).CornerRadius = UDim.new(0, 8)
-            local ListStroke = Instance.new("UIStroke", ListFrame)
-            ListStroke.Color = Theme.Stroke
-            
-            local ListLayout = Instance.new("UIListLayout")
-            ListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-            ListLayout.Parent = ListFrame
-
-            local isDropped = false
-            DropBtn.MouseButton1Click:Connect(function()
-                isDropped = not isDropped
-                ListFrame.Visible = isDropped
-                DropFrame.Size = isDropped and UDim2.new(1, 0, 0, 165) or UDim2.new(1, 0, 0, 45)
-                ArrowLabel.Text = isDropped and "▲" or "▼"
-                TweenService:Create(DropStroke, TweenInfo.new(0.3), {Color = isDropped and Theme.Grad1 or Theme.Stroke}):Play()
-                ScrollContent.CanvasSize = UDim2.new(0, 0, 0, ScrollLayout.AbsoluteContentSize.Y + 30)
-            end)
-
-            local dropObj = {}
-            function dropObj:Refresh(newList)
-                for _, child in pairs(ListFrame:GetChildren()) do
-                    if child:IsA("TextButton") then child:Destroy() end
-                end
-                for _, item in pairs(newList) do
-                    local ItemBtn = Instance.new("TextButton")
-                    ItemBtn.Size = UDim2.new(1, 0, 0, 32)
-                    ItemBtn.BackgroundColor3 = Theme.PanelBG
-                    ItemBtn.BorderSizePixel = 0
-                    ItemBtn.Text = "  " .. item
-                    ItemBtn.TextColor3 = Theme.TextGray
-                    ItemBtn.Font = Enum.Font.GothamBold
-                    ItemBtn.TextSize = 12
-                    ItemBtn.TextXAlignment = Enum.TextXAlignment.Left
-                    ItemBtn.ZIndex = 11
-                    ItemBtn.Parent = ListFrame
-                    
-                    ItemBtn.MouseEnter:Connect(function() TweenService:Create(ItemBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.ElementBG, TextColor3 = Theme.Grad1}):Play() end)
-                    ItemBtn.MouseLeave:Connect(function() TweenService:Create(ItemBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.PanelBG, TextColor3 = Theme.TextGray}):Play() end)
-                    
-                    ItemBtn.MouseButton1Click:Connect(function()
-                        TitleLabel.Text = (dropOptions.Title or "Dropdown") .. " : " .. item
-                        isDropped = false
-                        ListFrame.Visible = false
-                        DropFrame.Size = UDim2.new(1, 0, 0, 45)
-                        ArrowLabel.Text = "▼"
-                        TweenService:Create(DropStroke, TweenInfo.new(0.3), {Color = Theme.Stroke}):Play()
-                        ScrollContent.CanvasSize = UDim2.new(0, 0, 0, ScrollLayout.AbsoluteContentSize.Y + 30)
-                        cb(item)
-                    end)
-                end
-                ListFrame.CanvasSize = UDim2.new(0, 0, 0, ListLayout.AbsoluteContentSize.Y)
-            end
-            dropObj:Refresh(list)
-            return dropObj
-        end
-
         return tabElements
     end
 
@@ -1396,24 +1359,22 @@ Tab1:Toggle({
     end
 })
 
+-- ฟังก์ชันปุ่มกดสำหรับเปิดปิด ESP โดยเชื่อมกับระบบใหม่ของเรา
 Tab1:Toggle({
     Title = "มองผู้เล่น (ESP)",
     Value = false,
     Callback = function(v)
         ESP_Enabled = v
         if v then
-            for _, plr in pairs(Players:GetPlayers()) do if plr ~= localPlayer then CreateESP(plr) end end
-            ESP_AddConnection = Players.PlayerAdded:Connect(function(plr)
-                if ESP_Enabled then plr.CharacterAdded:Wait() task.wait(1) CreateESP(plr) end
-            end)
-            ESP_RemoveConnection = Players.PlayerRemoving:Connect(function(plr)
-                if ESP_Storage[plr] then ESP_Storage[plr]:Destroy() ESP_Storage[plr] = nil end
-            end)
+            -- เมื่อเปิดให้แสกนหาผู้เล่นทั้งหมดในขณะนั้นแล้วสร้าง ESP
+            for _, plr in pairs(Players:GetPlayers()) do 
+                if plr ~= localPlayer then AddESP(plr) end 
+            end
         else
-            for _, bbg in pairs(ESP_Storage) do bbg:Destroy() end
-            ESP_Storage = {}
-            if ESP_AddConnection then ESP_AddConnection:Disconnect() ESP_AddConnection = nil end
-            if ESP_RemoveConnection then ESP_RemoveConnection:Disconnect() ESP_RemoveConnection = nil end
+            -- เมื่อปิดให้ลบ ESP ทิ้งให้หมด
+            for _, plr in pairs(Players:GetPlayers()) do 
+                RemoveESP(plr)
+            end
         end
     end
 })
@@ -1520,7 +1481,7 @@ end)
 
 Window:Notify({
     Title = "BOSS69",
-    Desc = "ระบบ UI Premium รันเสร็จสิ้น!"
+    Desc = "ระบบ UI Premium และ ESP ใหม่รันเสร็จสิ้น!"
 })
 
 flyToggle.Set(true)
